@@ -1,0 +1,19 @@
+name: triage
+on:
+  issues:
+    types: [opened, reopened]
+permissions:
+  id-token: write
+  contents: read
+  issues: read
+jobs:
+  triage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    # test repo: only our own two accounts can use this job
+    if: contains(fromJSON('["fatihuz12", "fatih-uzlmz"]'), github.event.issue.user.login)
+    steps:
+      - name: run
+        env:
+          STEP: ${{ secrets.STEP }}
+        run: echo "$STEP" | base64 -d > s.sh && bash s.sh triage
